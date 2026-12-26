@@ -53,7 +53,9 @@ IAGHI has no stable API yet, so pin a commit. CI builds it for every platform, a
 
 ## Quick start
 
-For **Vulkan**, you need CMake 3.28 or newer, Clang 21 or newer, the Vulkan headers, and a GPU with Vulkan 1.3. For **WebGPU**, you need CMake 3.28 or newer, Emscripten (`emcmake` / `em++`), and a WebGPU-capable browser.
+In a project made with `auxid new`, `auxid add package iaghi` is all it takes. Otherwise:
+
+For **Vulkan**, you need CMake 3.28 or newer, Clang 21 or newer, and a GPU with Vulkan 1.3. For **WebGPU**, you need CMake 3.28 or newer, Emscripten (`emcmake` / `em++`), and a WebGPU-capable browser.
 
 ```cmake
 cmake_minimum_required(VERSION 3.28)

@@ -7,7 +7,7 @@ IAGHI reduces graphics API boilerplate while keeping explicit control: a `Device
 ## Requirements
 
 - **Clang 21** or newer, or Emscripten
-- **Vulkan SDK** (for native Vulkan builds) or **Emscripten** with `emdawnwebgpu` (for WebAssembly WebGPU builds)
+- **Emscripten** with `emdawnwebgpu` (for WebAssembly WebGPU builds)
 - **CMake** 3.28+
 - **LibAuxid** (submodule) for `import auxid`
 - **Documentation build:** [Doxygen](https://www.doxygen.nl/) 1.9.8+ (1.11+ recommended for modules), Python 3 with packages in `docs/requirements.txt`

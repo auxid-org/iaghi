@@ -1,6 +1,17 @@
 include(FetchContent)
 
 if(IAGHI_BACKEND_VULKAN)
+    # Only the headers, because volk loads the driver at run time. Nothing has to be installed for a build.
+    FetchContent_Declare(
+            vulkan-headers
+            GIT_REPOSITORY https://github.com/KhronosGroup/Vulkan-Headers.git
+            GIT_TAG        6802bb4733b63ed5efd3adb308a6c885ef180ea1 # vulkan-sdk-1.4.363.0
+            SYSTEM
+            EXCLUDE_FROM_ALL
+    )
+    FetchContent_MakeAvailable(vulkan-headers)
+    set(VULKAN_HEADERS_INSTALL_DIR "${vulkan-headers_SOURCE_DIR}" CACHE PATH "The Vulkan headers for volk" FORCE)
+
     FetchContent_Declare(
             volk
             GIT_REPOSITORY https://github.com/zeux/volk.git
