@@ -9,6 +9,7 @@
 
 module;
 
+#include <algorithm>
 #include <cassert>
 #include <memory>
 #include <span>

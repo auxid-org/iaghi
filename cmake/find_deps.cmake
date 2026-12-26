@@ -4,7 +4,7 @@ if(IAGHI_BACKEND_VULKAN)
     FetchContent_Declare(
             volk
             GIT_REPOSITORY https://github.com/zeux/volk.git
-            GIT_TAG        vulkan-sdk-1.4.363.0
+            GIT_TAG        54fc0d7a72887cbfc5b030d26897b2b40ac53fb8 # vulkan-sdk-1.4.363.0
             SYSTEM
             EXCLUDE_FROM_ALL
     )
@@ -12,7 +12,7 @@ if(IAGHI_BACKEND_VULKAN)
     FetchContent_Declare(
             VulkanMemoryAllocator
             GIT_REPOSITORY https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator.git
-            GIT_TAG        v3.5.0
+            GIT_TAG        0f1a757da579831283413295cc7f3b47eb521c77 # v3.5.0
             SYSTEM
             EXCLUDE_FROM_ALL
     )
@@ -32,7 +32,7 @@ if(IAGHI_BUILD_UTILS)
         FetchContent_Declare(
                 spirv-headers
                 GIT_REPOSITORY https://github.com/KhronosGroup/SPIRV-Headers.git
-                GIT_TAG        vulkan-sdk-1.4.341.0
+                GIT_TAG        04f10f650d514df88b76d25e83db360142c7b174 # vulkan-sdk-1.4.341.0
                 SYSTEM
                 EXCLUDE_FROM_ALL
         )
@@ -42,7 +42,7 @@ if(IAGHI_BUILD_UTILS)
         FetchContent_Declare(
                 spirv-tools
                 GIT_REPOSITORY https://github.com/KhronosGroup/SPIRV-Tools.git
-                GIT_TAG        v2026.1
+                GIT_TAG        fbe4f3ad913c44fe8700545f8ffe35d1382b7093 # v2026.1
                 SYSTEM
                 EXCLUDE_FROM_ALL
         )
@@ -54,7 +54,7 @@ if(IAGHI_BUILD_UTILS)
         FetchContent_Declare(
                 glslang
                 GIT_REPOSITORY https://github.com/KhronosGroup/glslang.git
-                GIT_TAG        vulkan-sdk-1.4.341.0
+                GIT_TAG        f0bd0257c308b9a26562c1a30c4748a0219cc951 # vulkan-sdk-1.4.341.0
                 SYSTEM
                 EXCLUDE_FROM_ALL
         )
@@ -88,7 +88,7 @@ if(IAGHI_BUILD_SANDBOX OR IAGHI_BUILD_EXAMPLES)
         FetchContent_Declare(
                 SDL
                 GIT_REPOSITORY https://github.com/libsdl-org/SDL
-                GIT_TAG        release-3.4.20
+                GIT_TAG        f00dc919ca35b9756316e86c4777392de442f9b2 # release-3.4.20
                 OVERRIDE_FIND_PACKAGE
         )
 

@@ -31,7 +31,7 @@ export namespace iaghi::utils
   // `texels` has 4 bytes for each, row by row.
   [[nodiscard]] auto create_image_from_rgba(Device &device, u32 width, u32 height, Span<const u8> texels,
                                             const RgbaImageOptions &options = {}) -> Result<Image>;
-  // Reads PNG, JPEG, BMP, TGA and the other formats of stb_image.
+  // Reads PNG, JPEG, BMP, TGA and the other formats of stb_image, but not GIF.
   [[nodiscard]] auto load_image(Device &device, StringView path, const RgbaImageOptions &options = {}) -> Result<Image>;
   // 32 x 32, violet and white. For what has no image yet.
   [[nodiscard]] auto create_checkerboard_image(Device &device) -> Result<Image>;

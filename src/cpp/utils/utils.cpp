@@ -10,6 +10,7 @@ module;
 
 #define STBIDEF static
 #define STB_IMAGE_IMPLEMENTATION
+#define STBI_NO_GIF // It needs more stack than Auxid permits on macOS.
 
 #include <memory>
 #include <vector>
