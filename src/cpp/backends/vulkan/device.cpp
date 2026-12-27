@@ -522,6 +522,12 @@ namespace iaghi::backend
     for (const auto &pd : physical_devices)
     {
       vkGetPhysicalDeviceProperties(pd, &props);
+      if (props.apiVersion < VULKAN_API_VERSION)
+      {
+        logger.info("'{}' is left out, because it has only Vulkan {}.{}", StringView{props.deviceName},
+                    VK_API_VERSION_MAJOR(props.apiVersion), VK_API_VERSION_MINOR(props.apiVersion));
+        continue;
+      }
       vkGetPhysicalDeviceFeatures(pd, &features);
 
       u32 score = 0;
