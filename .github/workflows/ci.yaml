@@ -135,3 +135,12 @@ jobs:
 
       - name: Build
         run: cmake --build --preset IAGHI-wasm32-emscripten --config Release
+
+      - name: Configure for WebGL 2
+        run: emcmake cmake --preset IAGHI-wasm32-emscripten-webgl2
+
+      - name: Build for WebGL 2
+        run: cmake --build --preset IAGHI-wasm32-emscripten-webgl2 --config Release
+
+      - name: Test WebGL 2 in Chrome
+        run: ctest --test-dir out/build/IAGHI-wasm32-emscripten-webgl2 -C Release --output-on-failure --no-tests=error

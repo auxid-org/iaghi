@@ -651,6 +651,14 @@ namespace iaghi::backend
     return to_handle<Shader>(keep(std::move(shader)));
   }
 
+  auto WebGPUBackend::create_shader_from_glsl_es(Device device, StringView code, ShaderStage stage) -> Result<Shader>
+  {
+    AU_UNUSED(device);
+    AU_UNUSED(code);
+    AU_UNUSED(stage);
+    return fail("GLSL ES is only for the WebGL 2 backend");
+  }
+
   auto WebGPUBackend::destroy_shaders(Device device, Span<const Shader> shaders) -> void
   {
     AU_UNUSED(device);

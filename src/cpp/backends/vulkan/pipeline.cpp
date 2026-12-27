@@ -625,6 +625,14 @@ namespace iaghi::backend
     return fail("Vulkan backend requires SPIR-V bytecode; use create_shader or utils::create_shader_from_glsl");
   }
 
+  auto VulkanBackend::create_shader_from_glsl_es(Device device, StringView code, ShaderStage stage) -> Result<Shader>
+  {
+    AU_UNUSED(device);
+    AU_UNUSED(code);
+    AU_UNUSED(stage);
+    return fail("GLSL ES is only for the WebGL 2 backend");
+  }
+
   auto VulkanBackend::destroy_shaders(Device device, Span<const Shader> shaders) -> void
   {
     const auto dev = reinterpret_cast<VulkanDevice *>(device);

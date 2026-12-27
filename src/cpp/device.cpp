@@ -22,6 +22,8 @@ import auxid;
 import iaghi.backend;
 #if defined(IAGHI_BACKEND_WEBGPU)
 import iaghi.webgpu;
+#elif defined(IAGHI_BACKEND_WEBGL2)
+import iaghi.webgl2;
 #else
 import iaghi.vulkan;
 #endif
@@ -425,6 +427,13 @@ namespace iaghi
   {
     DeviceState &state = use(m_state);
     const auto handle = AU_TRY(gpu::create_shader_from_wgsl(state.device, code, stage, entry_point));
+    return add_record<ShaderKind>(state.shaders, ShaderRecord{handle, stage});
+  }
+
+  auto Device::create_shader_from_glsl_es(StringView code, ShaderStage stage) -> Result<Shader>
+  {
+    DeviceState &state = use(m_state);
+    const auto handle = AU_TRY(gpu::create_shader_from_glsl_es(state.device, code, stage));
     return add_record<ShaderKind>(state.shaders, ShaderRecord{handle, stage});
   }
 

@@ -17,6 +17,8 @@ namespace iaghi
 {
 #if defined(IAGHI_BACKEND_WEBGPU)
   using ActiveBackend = backend::WebGPUBackend;
+#elif defined(IAGHI_BACKEND_WEBGL2)
+  using ActiveBackend = backend::WebGL2Backend;
 #else
   using ActiveBackend = backend::VulkanBackend;
 #endif
@@ -125,6 +127,12 @@ namespace iaghi::gpu
   {
     const String name(entry_point);
     return ActiveBackend::create_shader_from_wgsl(device, code, stage, name.c_str());
+  }
+
+  [[nodiscard]] inline auto create_shader_from_glsl_es(backend::Device device, StringView code, ShaderStage stage)
+      -> Result<backend::Shader>
+  {
+    return ActiveBackend::create_shader_from_glsl_es(device, code, stage);
   }
 
   [[nodiscard]] inline auto create_binding_layout(backend::Device device, Span<const BindingLayoutEntry> entries)

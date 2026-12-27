@@ -69,6 +69,23 @@ elseif(IAGHI_BACKEND_WEBGPU)
     endif()
 endif()
 
+if(IAGHI_BACKEND_WEBGL2)
+    if(NOT EMSCRIPTEN)
+        message(FATAL_ERROR "IAGHI: The WebGL 2 backend is only for the web; build with Emscripten.")
+    endif()
+    target_sources(IAGHI PRIVATE
+            cpp/backends/webgl2/commands.cpp
+            cpp/backends/webgl2/device.cpp
+            cpp/backends/webgl2/pipeline.cpp
+            cpp/backends/webgl2/resources.cpp
+    )
+    list(APPEND IAGHI_INTERNAL_MODULE_FILES modules/iaghi.webgl2.cppm)
+    target_compile_definitions(IAGHI PRIVATE IAGHI_BACKEND_WEBGL2=1)
+    # As for WebGPU above: the same features as libauxid's modules.
+    target_compile_options(IAGHI PUBLIC -msimd128)
+    target_link_options(IAGHI PUBLIC -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2)
+endif()
+
 if(IAGHI_BUILD_UTILS)
     target_sources(IAGHI PRIVATE cpp/utils/utils.cpp)
     list(APPEND IAGHI_PUBLIC_MODULE_FILES modules/iaghi.utils.cppm)

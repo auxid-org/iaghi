@@ -406,6 +406,9 @@ public:
     // For WebGPU.
     [[nodiscard]] auto create_shader_from_wgsl(StringView code, ShaderStage stage, StringView entry_point = "main")
         -> Result<Shader>;
+    // For WebGL 2. README.md says how the names of its resources must look. The function in it is called main, and works
+    // with the same coordinates as WebGPU's.
+    [[nodiscard]] auto create_shader_from_glsl_es(StringView code, ShaderStage stage) -> Result<Shader>;
     // Pipelines that were made with it go on.
     auto destroy_shader(Shader shader) -> bool;
 

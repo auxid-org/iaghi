@@ -383,6 +383,10 @@ export namespace iaghi::backend
       BackendT::create_shader_from_wgsl(std::declval<Device>(), std::declval<StringView>(),
                                         std::declval<ShaderStage>(), std::declval<const char *>())
     } -> std::same_as<Result<Shader>>;
+    {
+      BackendT::create_shader_from_glsl_es(std::declval<Device>(), std::declval<StringView>(),
+                                           std::declval<ShaderStage>())
+    } -> std::same_as<Result<Shader>>;
     { BackendT::destroy_shaders(std::declval<Device>(), std::declval<Span<const Shader>>()) } -> std::same_as<void>;
 
     {

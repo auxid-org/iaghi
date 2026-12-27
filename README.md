@@ -12,7 +12,7 @@
   </p>
 </div>
 
-IAGHI is a C++20 graphics and compute library over Vulkan 1.3 and WebGPU (WebAssembly via Emscripten `emdawnwebgpu`). It keeps the explicit parts of modern graphics APIs, such as pipelines, descriptor tables, command buffers and barriers, and takes care of device setup, memory allocation, the swapchain and per-frame synchronization. `import iaghi;` gives you a `Device` that makes everything else, and a `Frame` that records what to draw. Mistakes, such as using a buffer that was destroyed, are errors that say what is wrong, and not crashes.
+IAGHI is a C++20 graphics and compute library over Vulkan 1.3 and WebGPU (WebAssembly via Emscripten `emdawnwebgpu`), with WebGL 2 for browsers without WebGPU. It keeps the explicit parts of modern graphics APIs, such as pipelines, descriptor tables, command buffers and barriers, and takes care of device setup, memory allocation, the swapchain and per-frame synchronization. `import iaghi;` gives you a `Device` that makes everything else, and a `Frame` that records what to draw. Mistakes, such as using a buffer that was destroyed, are errors that say what is wrong, and not crashes.
 
 The native build passes as Strict with the [Auxid validator](https://github.com/auxid-org/auxid-cli), without warnings. `Device`, `Commands` and `Frame` are checked. The code that calls Vulkan and WebGPU, the tests and the window of the examples are marked as trusted and say why.
 
@@ -46,7 +46,7 @@ We're watching with curiosity how AI is shaping our industry. It's already a cor
 
 ## Status
 
-IAGHI has no stable API yet, so pin a commit. CI builds it for every platform, and runs the tests on Linux with a software driver. Planned next:
+IAGHI has no stable API yet, so pin a commit. CI builds it for every platform, and runs the tests of Vulkan and WebGL 2 on Linux with a software driver. Planned next:
 
 - Native desktop WebGPU backend support (Dawn / `wgpu-native`)
 - A tool that generates pipeline layouts and descriptor sets from JSON
@@ -183,6 +183,27 @@ Key differences when targeting WebGPU:
 - **Writing buffers:** The offset and the size must be multiples of 4.
 - **Pthreads / COOP & COEP:** IAGHI takes `-pthread` from the `libauxid` target. By default LibAuxid builds WebAssembly with pthreads, so serve the examples with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` so `SharedArrayBuffer` is enabled. Configure with `-DAUXID_WASM_THREADS=OFF` for a single-threaded build that needs neither header.
 
+## WebGL 2 support
+
+Some browsers and web views have no WebGPU, such as WebKitGTK on Linux. For those there is `-DIAGHI_BACKEND=WEBGL2`, also with Emscripten. A program is built for one of the two, so build it twice, and let the page load the one that the browser can run.
+
+Clip space, depths from 0 to 1, the first row of an image at its top, sRGB and the order of buffer writes are the same as with WebGPU. These are different:
+
+- **Surface:** `surface.create` returns the CSS selector of the canvas, such as `"#canvas"`, as a `const char *`. Without a surface, it draws off-screen.
+- **Reading:** `Device::create()`, `read_buffer_into()` and `read_screen_into()` need neither Asyncify nor JSPI.
+- **Shaders:** Provide GLSL ES 3.00 via `device.create_shader_from_glsl_es(code, stage)`, without `#version` and precisions, which IAGHI adds. It finds the resources by their names:
+
+  | Name | Is |
+  | --- | --- |
+  | `uniform u_0_1 { ... };` | The uniform buffer in set 0 and binding 1, with the layout `std140` |
+  | `uniform usampler2D b_0_1;` | The storage buffer there. `iaghi_load(b_0_1, i)` gives its 16 bytes from `i * 16` as a `uvec4`, and `uintBitsToFloat()` makes floats of them |
+  | `uniform sampler2D t_0_1_s2;` | The image in set 0 and binding 1, with the sampler of binding 2 |
+  | `uniform sampler2D t_0_1;` | The image there without a sampler, for `texelFetch()`, or a `CombinedImageSampler` |
+
+  In vertex shaders, use `iaghi_vertex_index` and `iaghi_instance_index`, which count like WGSL's, instead of `gl_VertexID` and `gl_InstanceID`.
+- **What WebGL 2 does not have:** compute shaders, storage images, and storage buffers that a shader writes. An index buffer cannot have another use too. All of these give an error that says so.
+- **Index 65535** of an `IndexType::U16` buffer always starts a new strip, also in a list, so use `U32` for a mesh with that many vertices.
+
 ## Examples
 
 | Example | Shows |
@@ -243,6 +264,16 @@ The native examples use SDL3, which needs the [usual X11 and Wayland packages](h
 [CI](.github/workflows/ci.yaml) runs on every push and pull request to `main`. It builds the library and the examples with Clang 21 and 23 on Linux x64, the newest Clang on Windows x64, and Emscripten WebAssembly (WebGPU). It runs the tests on Linux with Mesa's software driver, but not the examples. [CMakePresets.json](CMakePresets.json) has presets for more targets that CI doesn't cover.
 
 After changing code, commit it and run `python3 tools/authorship_map.py` to update the [AI-Human Map](AI-Human-Map.md). CI checks that it is up to date.
+
+### WebAssembly (WebGL 2)
+
+```bash
+emcmake cmake --preset IAGHI-wasm32-emscripten-webgl2
+cmake --build --preset IAGHI-wasm32-emscripten-webgl2 --config Release
+ctest --preset IAGHI-wasm32-emscripten-webgl2
+```
+
+The [tests](tests/webgl2/main.cpp) look at the pixels too. They need Python 3 and Chrome or Chromium, which draws without a window or GPU. Set `CHROME` to its path if it is not found.
 
 ## Contributing
 

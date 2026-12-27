@@ -22,6 +22,8 @@ import auxid;
 import iaghi.backend;
 #if defined(IAGHI_BACKEND_WEBGPU)
 import iaghi.webgpu;
+#elif defined(IAGHI_BACKEND_WEBGL2)
+import iaghi.webgl2;
 #else
 import iaghi.vulkan;
 #endif

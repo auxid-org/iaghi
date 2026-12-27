@@ -72,6 +72,7 @@ public:
     static auto create_shader(Device device, const void *spirv_code, usize size, ShaderStage stage) -> Result<Shader>;
     static auto create_shader_from_wgsl(Device device, StringView wgsl_code, ShaderStage stage,
                                         const char *entry_point = "main") -> Result<Shader>;
+    static auto create_shader_from_glsl_es(Device device, StringView code, ShaderStage stage) -> Result<Shader>;
     static auto destroy_shaders(Device device, Span<const Shader> shaders) -> void;
 
     static auto create_graphics_pipeline(Device device, const GraphicsPipelineDesc &desc) -> Result<Pipeline>;

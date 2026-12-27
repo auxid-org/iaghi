@@ -49,6 +49,17 @@
       "cacheVariables": {
         "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/libauxid/cmake/toolchains/wasm32-emscripten-clang.cmake"
       }
+    },
+    {
+      "name": "IAGHI-wasm32-emscripten-webgl2",
+      "displayName": "IAGHI WebAssembly for WebGL 2 (Clang)",
+      "inherits": "wasm32-emscripten",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/libauxid/cmake/toolchains/wasm32-emscripten-clang.cmake",
+        "IAGHI_BACKEND": "WEBGL2",
+        "AUXID_WASM_THREADS": "OFF"
+      }
     }
   ],
   "buildPresets": [
@@ -71,6 +82,10 @@
     {
       "name": "IAGHI-wasm32-emscripten",
       "configurePreset": "IAGHI-wasm32-emscripten"
+    },
+    {
+      "name": "IAGHI-wasm32-emscripten-webgl2",
+      "configurePreset": "IAGHI-wasm32-emscripten-webgl2"
     }
   ],
   "testPresets": [
@@ -85,6 +100,14 @@
     {
       "name": "IAGHI-x64-windows-clang",
       "configurePreset": "IAGHI-x64-windows-clang",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "IAGHI-wasm32-emscripten-webgl2",
+      "configurePreset": "IAGHI-wasm32-emscripten-webgl2",
       "configuration": "Release",
       "output": {
         "outputOnFailure": true

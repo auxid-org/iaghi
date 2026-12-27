@@ -138,7 +138,7 @@ namespace iaghi::utils
 #else
   auto create_shader_from_glsl(Device &, StringView, ShaderStage) -> Result<Shader>
   {
-    return fail(Status::Unsupported, "IAGHI was built without IAGHI_BUILD_UTILS_GLSL. On the web, use WGSL");
+    return fail(Status::Unsupported, "IAGHI was built without IAGHI_BUILD_UTILS_GLSL. On the web, use WGSL or GLSL ES");
   }
 #endif
 } // namespace iaghi::utils
