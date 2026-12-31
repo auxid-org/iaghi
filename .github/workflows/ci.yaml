@@ -83,6 +83,13 @@ jobs:
       - name: Test
         run: ctest --preset IAGHI-x64-linux --output-on-failure
 
+      - name: Use the installed C library with another compiler
+        run: |
+          cmake --install out/build/IAGHI-x64-linux --config Release --component iaghi --prefix "$PWD/out/iaghi"
+          cmake -S tests/consumer -B out/consumer -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ "-DCMAKE_PREFIX_PATH=$PWD/out/iaghi"
+          cmake --build out/consumer
+          ctest --test-dir out/consumer --output-on-failure
+
   build-windows:
     runs-on: windows-latest
     permissions:
@@ -105,6 +112,13 @@ jobs:
 
       - name: Build
         run: cmake --build --preset IAGHI-x64-windows-clang --config Release
+
+      - name: Use the installed C library with another compiler
+        run: |
+          cmake --install out/build/IAGHI-x64-windows-clang --config Release --component iaghi --prefix "$PWD/out/iaghi"
+          cmake -S tests/consumer -B out/consumer -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl "-DCMAKE_PREFIX_PATH=$PWD/out/iaghi"
+          cmake --build out/consumer
+          ctest --test-dir out/consumer --output-on-failure
 
   build-wasm:
     runs-on: ubuntu-24.04

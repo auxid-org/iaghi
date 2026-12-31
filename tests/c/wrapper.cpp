@@ -165,6 +165,11 @@ void main() { result = vec4(0, 1, 0, 1); })",
 
 auto main() -> int
 {
+  if (const auto device = Device::create(); device.is_err())
+  {
+    std::printf("skipped, there is no Vulkan driver: %s\n", device.unwrap_err().describe().c_str());
+    return 77;
+  }
   DeviceOptions options;
   options.app_name = "IAGHI C++ wrapper";
   options.has_validation = true;

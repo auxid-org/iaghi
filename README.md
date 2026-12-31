@@ -55,9 +55,17 @@ IAGHI has no stable API yet, so pin a commit. CI builds it for every platform, a
 
 ### Linking
 
-IAGHI is used through C++ modules: `import iaghi;`, and `import iaghi.utils;` for the optional parts. Link with `IAGHI`. That takes Clang 21 or newer (22 on Windows), or Emscripten for the web, with C++20 or newer. Your program and IAGHI are built together, so both need the same C++ standard.
+IAGHI has three interfaces. Which one you use depends on your compiler:
 
-IAGHI has no headers for other C++ compilers or for C. To use it from there, put the code that needs it into a library of your own with a C API. [Auxid's guide](https://github.com/auxid-org/libauxid/blob/main/docs/C-API.md) shows how.
+| Your compiler | Interface | Link with |
+| --- | --- | --- |
+| Clang 21 or newer (22 on Windows) or Emscripten, with C++20 or newer | C++ modules: `import iaghi;`, and `import iaghi.utils;` for the optional parts | `IAGHI` |
+| Any other C++ compiler, with C++17 or newer | [iaghi.hpp](include/iaghi/iaghi.hpp), a header-only wrapper in standard C++ | `iaghi::iaghi` |
+| Any C compiler, with C99 or newer | [iaghi.h](include/iaghi/iaghi.h), a plain C header | `iaghi::iaghi` |
+
+The modules are the first choice, because [Auxid's validator](https://github.com/auxid-org/auxid-cli) can check the code that uses them. Clang builds them together with your program, so both need the same C++ standard.
+
+The two headers use IAGHI as a shared library with a C API, so your compiler and C++ standard don't have to match the ones it was built with. Building that library still takes Clang. The C++ wrapper has the names and classes of the modules, and CI tests it with GCC and Microsoft's `cl`. Use either the modules or the wrapper in one file, not both. For the web there are only the modules. [C and other compilers](#c-and-other-compilers) shows how to install and use it.
 
 ### A first program
 
@@ -223,6 +231,50 @@ Clip space, depths from 0 to 1, the first row of an image at its top, sRGB and t
 | [hello-compute](examples/hello-compute/cpp/main.cpp) | A compute shader without a window (Vulkan) |
 | [webgpu-rotating-cube](examples/webgpu-rotating-cube/cpp/main.cpp) | Async WebGPU init, WGSL, textures, mipmaps, depth testing (WebAssembly) |
 | [webgpu-hello-compute](examples/webgpu-hello-compute/cpp/main.cpp) | Sync WebGPU compute shader & GPU-to-CPU readback with Asyncify (WebAssembly) |
+
+## C and other compilers
+
+[iaghi.h](include/iaghi/iaghi.h) is the same API for C99, in a shared library that works with every C and C++ compiler. [iaghi.hpp](include/iaghi/iaghi.hpp) wraps it for C++17, header-only, with the names and classes of the modules.
+
+```bash
+cmake --install out/build/IAGHI-x64-linux --config Release --component iaghi --prefix <somewhere>
+```
+
+```cmake
+find_package(iaghi 0.1 REQUIRED)
+target_link_libraries(my_app PRIVATE iaghi::iaghi)
+```
+
+```cpp
+#include <iaghi/iaghi.hpp>
+
+#include <cstdint>
+#include <cstdio>
+#include <utility>
+#include <vector>
+
+int main()
+{
+  auto made = iaghi::Device::create(); // without a window, so it draws off-screen
+  if (!made)
+  {
+    std::puts(made.unwrap_err().describe().c_str());
+    return 1;
+  }
+  iaghi::Device device = std::move(made).unwrap();
+
+  const std::vector<std::uint32_t> numbers = {1, 2, 3, 4};
+  iaghi::BufferOptions options;
+  options.size = 16;
+  options.usage = iaghi::BufferUsage::StaticStorage | iaghi::BufferUsage::TransferSrc;
+  options.data = iaghi::bytes_of(numbers);
+  auto buffer = device.create_buffer(options);
+
+  std::vector<std::uint32_t> back(4);
+  if (buffer && device.read_buffer_into(std::move(buffer).unwrap(), iaghi::writable_bytes_of(back)))
+    std::printf("%u\n", static_cast<unsigned>(back[3])); // 4, from the memory of the GPU
+}
+```
 
 ## Building and testing
 

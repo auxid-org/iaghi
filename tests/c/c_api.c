@@ -327,6 +327,20 @@ static void test_mistakes(IaghiDevice *device)
   expect(!iaghi_device_destroy_buffer(NULL, buffer), "NULL has no buffers");
 }
 
+/* A machine without a Vulkan driver cannot draw, which is no mistake of this library. */
+static bool has_driver(void)
+{
+  IaghiDeviceOptions options = iaghi_device_options_init();
+  IaghiDevice *device = NULL;
+  IaghiError *error = NULL;
+  const bool is_there = iaghi_device_create(&options, &device, &error) == IAGHI_STATUS_OK;
+  if (!is_there)
+    printf("skipped what draws: %s\n", iaghi_error_get_message(error).data);
+  iaghi_error_destroy(error);
+  iaghi_device_destroy(device);
+  return is_there;
+}
+
 int main(void)
 {
   IaghiDeviceOptions options = iaghi_device_options_init();
@@ -342,6 +356,9 @@ int main(void)
   expect(iaghi_format_get_block_size(IAGHI_FORMAT_BC1_RGB_UNORM_BLOCK) == 8, "the size of a block");
   expect(iaghi_format_get_byte_size(IAGHI_FORMAT_R8G8B8A8_SRGB) == 4, "the size of a texel");
   expect(iaghi_mip_level_count_of(800, 600, 1) == 10, "mip levels");
+
+  if (!has_driver())
+    return failures == 0 ? 77 : 1;
 
   options.app_name = "IAGHI C API";
   options.has_validation = true;

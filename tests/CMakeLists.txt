@@ -31,6 +31,7 @@ if(TARGET iaghi_shared)
                 COMMAND_EXPAND_LISTS)
         endif()
         add_test(NAME ${program} COMMAND ${program})
+        set_tests_properties(${program} PROPERTIES SKIP_RETURN_CODE 77)
     endforeach()
     if(CMAKE_NM AND NOT WIN32)
         add_test(NAME CApiExports COMMAND ${CMAKE_COMMAND}
