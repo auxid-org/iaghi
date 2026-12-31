@@ -8,8 +8,8 @@ Who wrote the code in this repository: Claude and IASoft Engineers. How it's mea
 
 | | Lines | Claude | Gemini | IASoft Engineers |
 | --- | --- | --- | --- | --- |
-| Whole repository | 15,708 | **56.6%** | **20.6%** | **22.8%** |
-| Commits | | 27 | 8 | 47 |
+| Whole repository | 19,398 | **64.8%** | **16.7%** | **18.5%** |
+| Commits | | 30 | 8 | 47 |
 
 Measured at the code in `HEAD`. Percentages are rounded.
 
@@ -17,10 +17,10 @@ Measured at the code in `HEAD`. Percentages are rounded.
 
 | Area | Lines | Claude | Gemini | IASoft Engineers | Mostly |
 | --- | --- | --- | --- | --- | --- |
-| Library | 11,594 | 50.4% | 24.7% | 24.9% | Mixed: Claude, IASoft Engineers, Gemini |
+| Library | 12,602 | 54.4% | 22.7% | 22.9% | Mixed: Claude, IASoft Engineers, Gemini |
 | Examples | 1,451 | 53.3% | 22.9% | 23.8% | Mixed: Claude, IASoft Engineers, Gemini |
-| Build | 314 | 29.3% | 7.3% | 63.4% | IASoft Engineers |
-| CI and tools | 633 | 72.7% | 3.0% | 24.3% | Claude |
-| Other | 1,716 | 100.0% | 0.0% | 0.0% | Claude |
+| Build | 363 | 38.8% | 6.3% | 54.8% | Mixed: IASoft Engineers, Claude |
+| CI and tools | 645 | 73.2% | 2.9% | 23.9% | Claude |
+| Other | 4,337 | 100.0% | 0.0% | 0.0% | Claude |
 
 <!-- /measured -->
