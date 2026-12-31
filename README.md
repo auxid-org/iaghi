@@ -53,6 +53,14 @@ IAGHI has no stable API yet, so pin a commit. CI builds it for every platform, a
 
 ## Quick start
 
+### Linking
+
+IAGHI is used through C++ modules: `import iaghi;`, and `import iaghi.utils;` for the optional parts. Link with `IAGHI`. That takes Clang 21 or newer (22 on Windows), or Emscripten for the web, with C++20 or newer. Your program and IAGHI are built together, so both need the same C++ standard.
+
+IAGHI has no headers for other C++ compilers or for C. To use it from there, put the code that needs it into a library of your own with a C API. [Auxid's guide](https://github.com/auxid-org/libauxid/blob/main/docs/C-API.md) shows how.
+
+### A first program
+
 In a project made with `auxid new`, `auxid add package iaghi` is all it takes. Otherwise:
 
 For **Vulkan**, you need CMake 3.28 or newer, Clang 21 or newer, and a GPU with Vulkan 1.3. For **WebGPU**, you need CMake 3.28 or newer, Emscripten (`emcmake` / `em++`), and a WebGPU-capable browser.
