@@ -10,6 +10,7 @@
 #include <iaghi/iaghi.h>
 
 #include <auxid/macros.hpp>
+#include <auxid/validator.hpp>
 
 #include <utility>
 
@@ -36,9 +37,9 @@ struct IaghiDevice
 };
 
 // Belongs to a frame, or to one call of iaghi_device_execute().
-struct IaghiCommands
+struct AU_LIFETIME(a) IaghiCommands
 {
-  iaghi::Commands *target = nullptr;
+  iaghi::Commands *AU_IN(a) target = nullptr;
   // A mistake that only the C API can make, such as an unknown number for an enum.
   au::Option<au::Error> error{};
 };
@@ -456,10 +457,10 @@ namespace
     return {};
   }
 
-  // Whether to go on: not after a mistake, and not without commands.
-  auto is_recording(const IaghiCommands *commands) -> bool
+  // Whether to go on, which is not so after a mistake.
+  auto is_recording(const IaghiCommands &commands) -> bool
   {
-    return commands != nullptr && commands->target != nullptr && !commands->error.has_value();
+    return commands.target != nullptr && !commands.error.has_value();
   }
 
   // Keeps the first mistake.
@@ -916,21 +917,21 @@ IaghiStatus iaghi_commands_check(const IaghiCommands *commands, IaghiError **out
 void iaghi_commands_begin_render_pass(IaghiCommands *commands, const IaghiRenderPassOptions *options)
 {
   prepare_thread();
-  if (is_recording(commands))
+  if (commands != nullptr && is_recording(*commands))
     keep(*commands, begin_render_pass(*commands->target, options));
 }
 
 void iaghi_commands_end_render_pass(IaghiCommands *commands)
 {
   prepare_thread();
-  if (is_recording(commands))
+  if (commands != nullptr && is_recording(*commands))
     commands->target->end_render_pass();
 }
 
 void iaghi_commands_bind_pipeline(IaghiCommands *commands, IaghiPipeline pipeline)
 {
   prepare_thread();
-  if (is_recording(commands))
+  if (commands != nullptr && is_recording(*commands))
     commands->target->bind_pipeline({pipeline.value});
 }
 
@@ -938,21 +939,21 @@ void iaghi_commands_bind_descriptor_table(IaghiCommands *commands, uint32_t set_
                                           const uint32_t *offsets, uint32_t offset_count)
 {
   prepare_thread();
-  if (is_recording(commands))
+  if (commands != nullptr && is_recording(*commands))
     commands->target->bind_descriptor_table(set_index, {table.value}, list(offsets, offset_count));
 }
 
 void iaghi_commands_bind_vertex_buffer(IaghiCommands *commands, uint32_t binding, IaghiBuffer buffer, uint64_t offset)
 {
   prepare_thread();
-  if (is_recording(commands))
+  if (commands != nullptr && is_recording(*commands))
     commands->target->bind_vertex_buffer(binding, {buffer.value}, offset);
 }
 
 void iaghi_commands_bind_index_buffer(IaghiCommands *commands, IaghiBuffer buffer, IaghiIndexType type, uint64_t offset)
 {
   prepare_thread();
-  if (!is_recording(commands))
+  if (commands == nullptr || !is_recording(*commands))
     return;
   const auto known = to_enum(type, iaghi::IndexType::U32, "the index type");
   if (known.is_ok())
@@ -964,21 +965,21 @@ void iaghi_commands_bind_index_buffer(IaghiCommands *commands, IaghiBuffer buffe
 void iaghi_commands_push_constants(IaghiCommands *commands, const void *data, uint32_t size, uint32_t offset)
 {
   prepare_thread();
-  if (is_recording(commands))
+  if (commands != nullptr && is_recording(*commands))
     commands->target->push_constants(bytes(data, size), offset);
 }
 
 void iaghi_commands_set_viewport(IaghiCommands *commands, float x, float y, float width, float height)
 {
   prepare_thread();
-  if (is_recording(commands))
+  if (commands != nullptr && is_recording(*commands))
     commands->target->set_viewport(x, y, width, height);
 }
 
 void iaghi_commands_set_scissor(IaghiCommands *commands, int32_t x, int32_t y, int32_t width, int32_t height)
 {
   prepare_thread();
-  if (is_recording(commands))
+  if (commands != nullptr && is_recording(*commands))
     commands->target->set_scissor(x, y, width, height);
 }
 
@@ -986,7 +987,7 @@ void iaghi_commands_draw(IaghiCommands *commands, uint32_t vertex_count, uint32_
                          uint32_t first_instance)
 {
   prepare_thread();
-  if (is_recording(commands))
+  if (commands != nullptr && is_recording(*commands))
     commands->target->draw(vertex_count, instance_count, first_vertex, first_instance);
 }
 
@@ -994,7 +995,7 @@ void iaghi_commands_draw_indexed(IaghiCommands *commands, uint32_t index_count, 
                                  uint32_t first_index, int32_t base_vertex, uint32_t first_instance)
 {
   prepare_thread();
-  if (is_recording(commands))
+  if (commands != nullptr && is_recording(*commands))
     commands->target->draw_indexed(index_count, instance_count, first_index, base_vertex, first_instance);
 }
 
@@ -1002,7 +1003,7 @@ void iaghi_commands_draw_indirect(IaghiCommands *commands, IaghiBuffer buffer, u
                                   uint32_t stride)
 {
   prepare_thread();
-  if (is_recording(commands))
+  if (commands != nullptr && is_recording(*commands))
     commands->target->draw_indirect({buffer.value}, offset, draw_count, stride);
 }
 
@@ -1010,7 +1011,7 @@ void iaghi_commands_draw_indexed_indirect(IaghiCommands *commands, IaghiBuffer b
                                           uint32_t draw_count, uint32_t stride)
 {
   prepare_thread();
-  if (is_recording(commands))
+  if (commands != nullptr && is_recording(*commands))
     commands->target->draw_indexed_indirect({buffer.value}, offset, draw_count, stride);
 }
 
@@ -1018,7 +1019,7 @@ void iaghi_commands_dispatch(IaghiCommands *commands, uint32_t group_count_x, ui
                              uint32_t group_count_z)
 {
   prepare_thread();
-  if (is_recording(commands))
+  if (commands != nullptr && is_recording(*commands))
     commands->target->dispatch(group_count_x, group_count_y, group_count_z);
 }
 
@@ -1026,7 +1027,7 @@ void iaghi_commands_copy_buffer(IaghiCommands *commands, IaghiBuffer source, Iag
                                 uint64_t source_offset, uint64_t destination_offset)
 {
   prepare_thread();
-  if (is_recording(commands))
+  if (commands != nullptr && is_recording(*commands))
     commands->target->copy_buffer({source.value}, {destination.value}, size, source_offset, destination_offset);
 }
 
@@ -1034,7 +1035,7 @@ void iaghi_commands_barrier(IaghiCommands *commands, const IaghiBufferBarrier *b
                             const IaghiImageBarrier *images, uint32_t image_count)
 {
   prepare_thread();
-  if (is_recording(commands))
+  if (commands != nullptr && is_recording(*commands))
     keep(*commands, record_barrier(*commands->target, list(buffers, buffer_count), list(images, image_count)));
 }
 
