@@ -54,6 +54,8 @@ option(IAGHI_BUILD_TESTS "Build the tests (Vulkan and WebGL 2)" ${IAGHI_IS_TOP_L
 
 include(cmake/find_deps.cmake)
 
+option(IAGHI_BUILD_SHARED_C "Build the C API as a shared library, for programs of any compiler" ${IAGHI_IS_TOP_LEVEL})
+
 add_subdirectory(src)
 
 if(IAGHI_BUILD_EXAMPLES)

@@ -1,0 +1,13 @@
+# Fails if the shared library exports anything else than the functions of iaghi.h.
+file(READ "${HEADER}" header)
+string(REGEX MATCHALL "IAGHI_API [^(;]*iaghi_[a-z0-9_]+\\(" declared "${header}")
+list(TRANSFORM declared REPLACE ".*(iaghi_[a-z0-9_]+)\\($" "\\1")
+execute_process(COMMAND "${NM}" -g ${DYNAMIC} --defined-only "${LIBRARY}" OUTPUT_VARIABLE symbols COMMAND_ERROR_IS_FATAL ANY)
+string(REGEX MATCHALL "[^ \n]+\n" exported "${symbols}\n")
+list(TRANSFORM exported REPLACE "^_?([^\n]+)\n$" "\\1")
+list(SORT declared)
+list(SORT exported)
+list(LENGTH declared count)
+if(count LESS 55 OR NOT "${declared}" STREQUAL "${exported}")
+    message(FATAL_ERROR "iaghi.h declares:\n${declared}\nThe library exports:\n${exported}")
+endif()

@@ -119,3 +119,21 @@ target_link_libraries(IAGHI PUBLIC
 target_include_directories(IAGHI PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}"
 )
+
+# The C API as a shared library, with everything inside. Programs of any C or C++ compiler can use it.
+if(IAGHI_BUILD_SHARED_C AND IAGHI_BUILD_UTILS AND NOT EMSCRIPTEN)
+    set(header "${CMAKE_CURRENT_LIST_DIR}/../include/iaghi/iaghi.h")
+    file(STRINGS "${header}" version_lines REGEX "#define IAGHI_VERSION_(MAJOR|MINOR|PATCH) [0-9]+")
+    string(REGEX MATCHALL "[0-9]+" version "${version_lines}")
+    list(JOIN version "." version)
+
+    auxid_add_c_library(iaghi_shared
+        NAME iaghi
+        PREFIX iaghi_
+        VERSION ${version}
+        SOURCES cpp/iaghi_c.cpp
+        INCLUDE_DIR "${CMAKE_CURRENT_LIST_DIR}/../include"
+        HEADERS iaghi/iaghi.h iaghi/iaghi.hpp
+        LINK IAGHI libauxid
+    )
+endif()
