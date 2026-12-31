@@ -267,6 +267,7 @@ int main()
   iaghi::BufferOptions options;
   options.size = 16;
   options.usage = iaghi::BufferUsage::StaticStorage | iaghi::BufferUsage::TransferSrc;
+  options.is_cpu_visible = true; // so that it can be read
   options.data = iaghi::bytes_of(numbers);
   auto buffer = device.create_buffer(options);
 
